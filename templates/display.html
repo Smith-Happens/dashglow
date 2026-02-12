@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=440">
+    <title>Home Command Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6366f1;
+            --accent-rgb: 99,102,241;
+            --gradient-1: #818cf8;
+            --gradient-2: #c084fc;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e27;
+            color: #ffffff;
+            overflow: hidden;
+            width: 1920px;
+            height: 440px;
+            position: relative;
+        }
+
+        .bg-gradient {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-primary) 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .grid-pattern {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(var(--accent-rgb), 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(var(--accent-rgb), 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.5;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            grid-template-rows: 60px 30px 30px 1fr;
+            gap: 10px;
+            padding: 10px;
+            height: 100%;
+        }
+
+        .header {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 0 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(var(--accent-rgb), 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Ticker Bars */
+        .ticker-bar {
+            grid-column: 1 / -1;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 8px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(var(--accent-rgb), 0.1);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .ticker-bar.hidden {
+            display: none;
+        }
+
+        .ticker-track {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+            animation: ticker-scroll 30s linear infinite;
+        }
+
+        @keyframes ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes news-ticker-scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 16px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .ticker-symbol {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            opacity: 0.9;
+        }
+
+        .ticker-price {
+            font-weight: 400;
+            opacity: 0.8;
+        }
+
+        .ticker-change {
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .ticker-change.positive { color: #10b981; }
+        .ticker-change.negative { color: #ef4444; }
+
+        .ticker-sep {
+            opacity: 0.2;
+            padding: 0 4px;
+            font-size: 11px;
+        }
+
+        .news-ticker-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 16px;
+            font-size: 12px;
+        }
+
+        .news-ticker-source {
+            font-weight: 700;
+            font-size: 10px;
+            opacity: 0.6;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .news-ticker-headline {
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        .time-section { display: flex; align-items: baseline; gap: 12px; }
+
+        .time {
+            font-size: 32px;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--gradient-1) 0%, var(--gradient-2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .time:hover::after {
+            content: 'Click for fullscreen';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            font-size: 9px;
+            color: rgba(255,255,255,0.4);
+            white-space: nowrap;
+            -webkit-text-fill-color: rgba(255,255,255,0.4);
+        }
+
+        .time-section { position: relative; }
+
+        .date { font-size: 14px; opacity: 0.7; font-weight: 400; }
+
+        .weather-section { display: flex; align-items: center; gap: 15px; }
+        .weather-icon { font-size: 32px; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.5)); }
+        .weather-info { display: flex; flex-direction: column; gap: 2px; }
+        .weather-location { font-size: 11px; opacity: 0.6; text-transform: uppercase; letter-spacing: 1px; }
+        .weather-condition { font-size: 13px; font-weight: 500; }
+
+        .temp {
+            font-size: 36px;
+            font-weight: 300;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .panel {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            padding: 12px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(var(--accent-rgb), 0.1);
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(var(--accent-rgb), 0.2);
+        }
+
+        .panel-icon { font-size: 16px; filter: drop-shadow(0 0 8px rgba(var(--accent-rgb), 0.6)); }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: linear-gradient(135deg, var(--gradient-1) 0%, var(--gradient-2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .panel-content { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+        .photo-frame {
+            width: 100%;
+            height: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            animation: kenburns 20s ease-in-out infinite;
+        }
+
+        @keyframes kenburns {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px 10px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.6));
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .calendar-event {
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08) 0%, rgba(168, 85, 247, 0.08) 100%);
+            padding: 8px;
+            border-radius: 8px;
+            border-left: 3px solid rgba(var(--accent-rgb), 0.4);
+            margin-bottom: 6px;
+        }
+
+        .calendar-event:last-child { margin-bottom: 0; }
+        .event-day { font-size: 9px; font-weight: 700; opacity: 0.5; text-transform: uppercase; letter-spacing: 0.5px; }
+        .event-time { font-size: 10px; font-weight: 600; opacity: 0.5; margin-bottom: 3px; }
+        .event-title { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+        .event-location { font-size: 9px; opacity: 0.6; }
+
+        .ha-item {
+            background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08) 0%, rgba(168, 85, 247, 0.08) 100%);
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(var(--accent-rgb), 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .ha-item:last-child { margin-bottom: 0; }
+        .ha-label { display: flex; align-items: center; gap: 6px; }
+        .ha-icon { font-size: 13px; opacity: 0.7; }
+        .ha-name { font-size: 11px; font-weight: 500; opacity: 0.9; }
+        .ha-state { font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+
+        .status-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-ok .status-indicator { background: #10b981; box-shadow: 0 0 8px #10b981; }
+        .status-alert .status-indicator { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; }
+
+        .glow { animation: glow 3s ease-in-out infinite; }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(var(--accent-rgb), 0.5)); }
+            50% { filter: drop-shadow(0 0 15px rgba(var(--accent-rgb), 0.8)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="grid-pattern"></div>
+
+    <div class="container" id="main-container">
+        <div class="header">
+            <div class="time-section">
+                <div class="time glow" id="time" onclick="document.documentElement.requestFullscreen()" title="Click for fullscreen">--:--:--</div>
+                <div class="date" id="date">Loading...</div>
+            </div>
+            <a href="/admin" style="padding: 6px 14px; background: rgba(var(--accent-rgb), 0.3); border: 1px solid rgba(var(--accent-rgb), 0.4); border-radius: 8px; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 11px; font-family: 'Inter', sans-serif; letter-spacing: 0.5px;">ADMIN</a>
+            <div class="weather-section">
+                <div class="weather-info">
+                    <div class="weather-location" id="weather-location">Loading...</div>
+                    <div class="weather-condition" id="weather-condition">...</div>
+                </div>
+                <div class="weather-icon" id="weather-icon">🌤️</div>
+                <div class="temp glow"><span id="weather-temp">--</span>°F</div>
+            </div>
+        </div>
+
+        <div class="ticker-bar" id="ticker-bar">
+            <div class="ticker-track" id="ticker-track"></div>
+        </div>
+
+        <div class="ticker-bar" id="news-ticker-bar">
+            <div class="ticker-track" id="news-ticker-track" style="animation-name: news-ticker-scroll; animation-duration: 45s; animation-timing-function: linear; animation-iteration-count: infinite;"></div>
+        </div>
+
+        <div class="panel" id="panel-photos">
+            <div class="panel-header">
+                <div class="panel-icon">🖼️</div>
+                <div class="panel-title">Photos</div>
+            </div>
+            <div class="panel-content">
+                <div class="photo-frame">
+                    <img src="" alt="Photo" id="photo">
+                    <div class="photo-caption" id="photo-caption"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" id="panel-calendar">
+            <div class="panel-header">
+                <div class="panel-icon">📅</div>
+                <div class="panel-title">Schedule</div>
+            </div>
+            <div class="panel-content" id="events-container">
+            </div>
+        </div>
+
+        <div class="panel" id="panel-home_assistant">
+            <div class="panel-header">
+                <div class="panel-icon">🏠</div>
+                <div class="panel-title">Systems</div>
+            </div>
+            <div class="panel-content" id="ha-container">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const themes = {
+            indigo: {
+                accent: '#6366f1',
+                accentRgb: '99,102,241',
+                gradient1: '#818cf8',
+                gradient2: '#c084fc',
+                bgPrimary: '#0f172a',
+                bgSecondary: '#1e293b'
+            },
+            amber: {
+                accent: '#f59e0b',
+                accentRgb: '245,158,11',
+                gradient1: '#fbbf24',
+                gradient2: '#f97316',
+                bgPrimary: '#1a1207',
+                bgSecondary: '#292011'
+            },
+            mono: {
+                accent: '#a0a0a0',
+                accentRgb: '160,160,160',
+                gradient1: '#d4d4d4',
+                gradient2: '#737373',
+                bgPrimary: '#111111',
+                bgSecondary: '#1a1a1a'
+            }
+        };
+
+        let currentPhotoIndex = 0;
+        let photos = [];
+        let sections = {};
+        let config = {};
+        let intervalIds = {};
+
+        function applyTheme(name) {
+            const t = themes[name] || themes.indigo;
+            const root = document.documentElement;
+            root.style.setProperty('--accent', t.accent);
+            root.style.setProperty('--accent-rgb', t.accentRgb);
+            root.style.setProperty('--gradient-1', t.gradient1);
+            root.style.setProperty('--gradient-2', t.gradient2);
+            root.style.setProperty('--bg-primary', t.bgPrimary);
+            root.style.setProperty('--bg-secondary', t.bgSecondary);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false
+            });
+            const dateStr = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            document.getElementById('time').textContent = timeStr;
+            document.getElementById('date').textContent = dateStr;
+        }
+
+        function rebuildGrid() {
+            const container = document.getElementById('main-container');
+            const stocksOn = sections.stocks !== false;
+            const newsOn = sections.news !== false;
+
+            // Panel definitions (only the 3 grid panels)
+            const allPanels = {
+                photos: { id: 'panel-photos', fr: '1.5fr' },
+                calendar: { id: 'panel-calendar', fr: '1fr' },
+                home_assistant: { id: 'panel-home_assistant', fr: '1fr' }
+            };
+
+            // Determine panel order from config
+            const order = config.panel_order || ['photos', 'calendar', 'home_assistant'];
+
+            // Build columns and reorder DOM
+            const cols = [];
+            for (const key of order) {
+                const def = allPanels[key];
+                if (!def) continue;
+                const el = document.getElementById(def.id);
+                if (sections[key] === false) {
+                    el.style.display = 'none';
+                } else {
+                    el.style.display = '';
+                    cols.push(def.fr);
+                    container.appendChild(el);
+                }
+            }
+
+            // Also hide panels not in order array
+            for (const key of Object.keys(allPanels)) {
+                if (!order.includes(key)) {
+                    const el = document.getElementById(allPanels[key].id);
+                    if (sections[key] === false) {
+                        el.style.display = 'none';
+                    } else {
+                        el.style.display = '';
+                        cols.push(allPanels[key].fr);
+                        container.appendChild(el);
+                    }
+                }
+            }
+
+            container.style.gridTemplateColumns = cols.length > 0 ? cols.join(' ') : '1fr';
+
+            // Ticker bar visibility + row template
+            const stockTicker = document.getElementById('ticker-bar');
+            const newsTicker = document.getElementById('news-ticker-bar');
+
+            if (stocksOn) {
+                stockTicker.classList.remove('hidden');
+            } else {
+                stockTicker.classList.add('hidden');
+            }
+
+            if (newsOn) {
+                newsTicker.classList.remove('hidden');
+            } else {
+                newsTicker.classList.add('hidden');
+            }
+
+            // Build row template dynamically
+            let rows = '60px';
+            if (stocksOn) rows += ' 30px';
+            if (newsOn) rows += ' 30px';
+            rows += ' 1fr';
+            container.style.gridTemplateRows = rows;
+        }
+
+        async function loadWeather() {
+            try {
+                const response = await fetch('/api/weather');
+                const data = await response.json();
+                document.getElementById('weather-location').textContent = data.location;
+                document.getElementById('weather-condition').textContent = data.condition;
+                document.getElementById('weather-temp').textContent = data.temp;
+                document.getElementById('weather-icon').textContent = data.icon;
+            } catch (e) {
+                console.error('Weather error:', e);
+            }
+        }
+
+        async function loadStocks() {
+            if (sections.stocks === false) return;
+            try {
+                const response = await fetch('/api/stocks');
+                const stocks = await response.json();
+
+                const track = document.getElementById('ticker-track');
+                if (stocks.length === 0) {
+                    track.innerHTML = '';
+                    return;
+                }
+
+                const items = stocks.map(item => {
+                    const isPositive = item.change.startsWith('+') && item.change !== '+0.00';
+                    const arrow = isPositive ? '▲' : '▼';
+                    const cls = isPositive ? 'positive' : 'negative';
+                    return `<span class="ticker-item"><span class="ticker-symbol">${item.symbol}</span> <span class="ticker-price">$${item.price}</span> <span class="ticker-change ${cls}">${arrow}${item.change} (${item.percent}%)</span></span><span class="ticker-sep">|</span>`;
+                }).join('');
+
+                track.innerHTML = items + items;
+            } catch (e) {
+                console.error('Stocks error:', e);
+            }
+        }
+
+        async function loadNews() {
+            if (sections.news === false) return;
+            try {
+                const response = await fetch('/api/news');
+                const news = await response.json();
+
+                const track = document.getElementById('news-ticker-track');
+                if (news.length === 0) {
+                    track.innerHTML = '';
+                    return;
+                }
+
+                const items = news.map(item =>
+                    `<span class="news-ticker-item"><span class="news-ticker-source">${item.source}:</span> <span class="news-ticker-headline">${item.headline}</span></span><span class="ticker-sep">|</span>`
+                ).join('');
+
+                track.innerHTML = items + items;
+            } catch (e) {
+                console.error('News error:', e);
+            }
+        }
+
+        async function loadCalendar() {
+            if (sections.calendar === false) return;
+            try {
+                const response = await fetch('/api/calendar');
+                const events = await response.json();
+
+                const container = document.getElementById('events-container');
+                if (events.length === 0) {
+                    container.innerHTML = '<div style="opacity: 0.5; font-size: 11px; padding: 10px;">No upcoming events</div>';
+                } else {
+                    container.innerHTML = events.map(item => `
+                        <div class="calendar-event">
+                            <div class="event-day">${item.day || 'Today'}</div>
+                            <div class="event-time">${item.time}</div>
+                            <div class="event-title">${item.title}</div>
+                            <div class="event-location">${item.location}</div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Calendar error:', e);
+            }
+        }
+
+        async function loadHomeAssistant() {
+            if (sections.home_assistant === false) return;
+            try {
+                const response = await fetch('/api/home-assistant');
+                const systems = await response.json();
+
+                const container = document.getElementById('ha-container');
+                if (systems.length === 0) {
+                    container.innerHTML = '<div style="opacity: 0.5; font-size: 11px; padding: 10px;">Not configured</div>';
+                } else {
+                    container.innerHTML = systems.map(item => `
+                        <div class="ha-item">
+                            <div class="ha-label">
+                                <div class="ha-icon">${item.icon}</div>
+                                <div class="ha-name">${item.name}</div>
+                            </div>
+                            <div class="ha-state ${item.status !== 'none' ? 'status-' + item.status : ''}">
+                                ${item.status !== 'none' ? '<div class="status-indicator"></div>' : ''}
+                                <span>${item.state}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Home Assistant error:', e);
+            }
+        }
+
+        async function loadPhotos() {
+            if (sections.photos === false) return;
+            try {
+                const response = await fetch('/api/photos');
+                photos = await response.json();
+                if (photos.length > 0) {
+                    currentPhotoIndex = 0;
+                    document.getElementById('photo').src = photos[0];
+                    updatePhotoCaption();
+                }
+            } catch (e) {
+                console.error('Photos error:', e);
+            }
+        }
+
+        function updatePhotoCaption() {
+            const caption = document.getElementById('photo-caption');
+            if (photos.length > 0) {
+                caption.textContent = `Photo ${currentPhotoIndex + 1} of ${photos.length}`;
+            } else {
+                caption.textContent = '';
+            }
+        }
+
+        function rotatePhoto() {
+            if (photos.length === 0 || sections.photos === false) return;
+            currentPhotoIndex = (currentPhotoIndex + 1) % photos.length;
+            document.getElementById('photo').src = photos[currentPhotoIndex];
+            updatePhotoCaption();
+        }
+
+        function clearIntervals() {
+            for (const key of Object.keys(intervalIds)) {
+                clearInterval(intervalIds[key]);
+            }
+            intervalIds = {};
+        }
+
+        function setupIntervals() {
+            clearIntervals();
+            const ri = config.refresh_intervals || {
+                weather: 900,
+                stocks: 60,
+                news: 300,
+                calendar: 600,
+                home_assistant: 120,
+                photos: 30
+            };
+
+            intervalIds.weather = setInterval(loadWeather, ri.weather * 1000);
+            intervalIds.stocks = setInterval(loadStocks, ri.stocks * 1000);
+            intervalIds.news = setInterval(loadNews, ri.news * 1000);
+            intervalIds.calendar = setInterval(loadCalendar, ri.calendar * 1000);
+            intervalIds.home_assistant = setInterval(loadHomeAssistant, ri.home_assistant * 1000);
+            intervalIds.photos = setInterval(rotatePhoto, ri.photos * 1000);
+        }
+
+        async function refreshConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const newConfig = await response.json();
+                const newSections = newConfig.sections || sections;
+
+                let gridChanged = false;
+
+                // Check section changes
+                for (const key of Object.keys(newSections)) {
+                    if (newSections[key] !== sections[key]) {
+                        gridChanged = true;
+                        break;
+                    }
+                }
+
+                // Check panel_order changes
+                const oldOrder = JSON.stringify(config.panel_order || []);
+                const newOrder = JSON.stringify(newConfig.panel_order || []);
+                if (oldOrder !== newOrder) gridChanged = true;
+
+                // Apply theme if changed
+                if (newConfig.theme !== config.theme) {
+                    applyTheme(newConfig.theme);
+                }
+
+                // Check if refresh intervals changed
+                const oldRI = JSON.stringify(config.refresh_intervals || {});
+                const newRI = JSON.stringify(newConfig.refresh_intervals || {});
+                if (oldRI !== newRI) {
+                    config.refresh_intervals = newConfig.refresh_intervals;
+                    setupIntervals();
+                }
+
+                sections = newSections;
+                config = newConfig;
+
+                if (gridChanged) {
+                    rebuildGrid();
+                }
+            } catch (e) {
+                console.error('Config refresh error:', e);
+            }
+        }
+
+        async function init() {
+            try {
+                const response = await fetch('/api/config');
+                config = await response.json();
+                sections = config.sections || { photos: true, news: true, stocks: true, calendar: true, home_assistant: true };
+            } catch (e) {
+                console.error('Config error:', e);
+                sections = { photos: true, news: true, stocks: true, calendar: true, home_assistant: true };
+            }
+
+            applyTheme(config.theme || 'indigo');
+            rebuildGrid();
+
+            // Load all data
+            loadWeather();
+            loadStocks();
+            loadNews();
+            loadCalendar();
+            loadHomeAssistant();
+            loadPhotos();
+
+            // Set up per-section refresh intervals
+            setupIntervals();
+
+            // Auto-refresh config every 30 seconds
+            setInterval(refreshConfig, 30000);
+        }
+
+        // Update time every second
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Load config then data
+        init();
+    </script>
+</body>
+</html>

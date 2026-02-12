@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+        }
+
+        .panel {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            opacity: 0.9;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 8px;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: rgba(99, 102, 241, 0.6);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        textarea { resize: vertical; min-height: 80px; }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .status-message {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #10b981;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .small-text {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+
+        .list-item {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .remove-btn {
+            padding: 4px 10px;
+            font-size: 11px;
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .toggle-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .toggle-row:last-child { border-bottom: none; }
+
+        .toggle-label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider::before {
+            content: '';
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(20px);
+        }
+
+        /* Refresh intervals row */
+        .interval-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(99, 102, 241, 0.1);
+        }
+        .interval-row:last-child { border-bottom: none; }
+        .interval-label { font-size: 13px; font-weight: 500; }
+        .interval-input {
+            width: 80px;
+            text-align: center;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+        .interval-unit { font-size: 11px; opacity: 0.5; margin-left: 6px; }
+
+        /* Panel order list */
+        .order-item {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .order-arrows { display: flex; gap: 4px; }
+        .order-btn {
+            padding: 4px 10px;
+            font-size: 12px;
+            background: rgba(99, 102, 241, 0.3);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            min-width: unset;
+        }
+        .order-btn:hover {
+            transform: none;
+            background: rgba(99, 102, 241, 0.5);
+        }
+
+        /* Theme swatches */
+        .theme-swatches {
+            display: flex;
+            gap: 16px;
+            margin-top: 10px;
+        }
+        .theme-swatch {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+        .theme-swatch:hover {
+            transform: scale(1.1);
+        }
+        .theme-swatch.active {
+            border-color: white;
+            box-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+        .theme-name {
+            text-align: center;
+            font-size: 11px;
+            margin-top: 6px;
+            opacity: 0.7;
+        }
+        .theme-option { display: flex; flex-direction: column; align-items: center; }
+
+        /* Live preview */
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .preview-header .panel-title { margin-bottom: 0; }
+        .refresh-preview-btn {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div>
+                <h1>🎛️ Dashboard Admin Panel</h1>
+                <div class="subtitle">Configure your dashboard data sources</div>
+            </div>
+            <a href="/" style="padding: 10px 20px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 8px; color: white; text-decoration: none; font-weight: 600; font-size: 14px; font-family: 'Inter', sans-serif;">View Display →</a>
+        </div>
+
+        <div class="grid">
+            <!-- Display Sections -->
+            <div class="panel">
+                <div class="panel-title">👁️ Display Sections</div>
+                <div class="small-text" style="margin-bottom: 16px;">Toggle which sections appear on the dashboard</div>
+                <div class="toggle-row">
+                    <span class="toggle-label">🖼️ Photos</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-photos" onchange="toggleSection('photos', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">📡 Headlines</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-news" onchange="toggleSection('news', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">📊 Markets</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-stocks" onchange="toggleSection('stocks', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">📅 Calendar</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-calendar" onchange="toggleSection('calendar', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">🏠 Systems</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggle-home_assistant" onchange="toggleSection('home_assistant', this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div id="sections-status" class="status-message"></div>
+            </div>
+
+            <!-- Theme Picker -->
+            <div class="panel">
+                <div class="panel-title">🎨 Theme</div>
+                <div class="small-text" style="margin-bottom: 16px;">Choose a color theme for the display</div>
+                <div class="theme-swatches" id="theme-swatches">
+                    <div class="theme-option">
+                        <div class="theme-swatch" data-theme="indigo" style="background: linear-gradient(135deg, #6366f1, #c084fc);" onclick="selectTheme('indigo')"></div>
+                        <div class="theme-name">Indigo</div>
+                    </div>
+                    <div class="theme-option">
+                        <div class="theme-swatch" data-theme="amber" style="background: linear-gradient(135deg, #f59e0b, #f97316);" onclick="selectTheme('amber')"></div>
+                        <div class="theme-name">Amber</div>
+                    </div>
+                    <div class="theme-option">
+                        <div class="theme-swatch" data-theme="mono" style="background: linear-gradient(135deg, #a0a0a0, #737373);" onclick="selectTheme('mono')"></div>
+                        <div class="theme-name">Mono</div>
+                    </div>
+                </div>
+                <div id="theme-status" class="status-message"></div>
+            </div>
+
+            <!-- Weather -->
+            <div class="panel">
+                <div class="panel-title">🌤️ Weather Settings</div>
+                <div class="form-group">
+                    <label>ZIP Code</label>
+                    <input type="text" id="zip-code" placeholder="e.g., 22304">
+                    <div class="small-text">Weather data will update automatically</div>
+                </div>
+                <button onclick="saveConfig()">Save Settings</button>
+                <div id="weather-status" class="status-message"></div>
+            </div>
+
+            <!-- Stock Tickers -->
+            <div class="panel">
+                <div class="panel-title">📊 Stock Tickers</div>
+                <div class="form-group">
+                    <label>Add Ticker Symbol</label>
+                    <input type="text" id="stock-ticker" placeholder="e.g., MSFT" style="text-transform: uppercase;">
+                    <div class="small-text">Enter stock symbol (max 3 displayed)</div>
+                </div>
+                <button onclick="addTicker()">Add Ticker</button>
+                <div id="ticker-list" style="margin-top: 16px;"></div>
+                <div id="stock-status" class="status-message"></div>
+            </div>
+
+            <!-- RSS Feeds -->
+            <div class="panel">
+                <div class="panel-title">📡 RSS News Feeds</div>
+                <div class="form-group">
+                    <label>Add RSS Feed URL</label>
+                    <input type="text" id="rss-url" placeholder="https://example.com/feed.xml">
+                    <div class="small-text">TechCrunch, Reuters, and The Verge are included by default</div>
+                </div>
+                <button onclick="addRssFeed()">Add Feed</button>
+                <div id="rss-list" style="margin-top: 16px;"></div>
+                <div id="rss-status" class="status-message"></div>
+            </div>
+
+            <!-- Google Calendar -->
+            <div class="panel">
+                <div class="panel-title">📅 Google Calendar</div>
+                <div class="form-group">
+                    <label>Calendar Status</label>
+                    <div id="calendar-status-text" style="padding: 10px; background: rgba(99, 102, 241, 0.1); border-radius: 6px; font-size: 13px;">
+                        Not connected
+                    </div>
+                    <div class="small-text" style="margin-top: 10px;">
+                        To connect your Google Calendar:<br>
+                        1. Go to Google Cloud Console<br>
+                        2. Create OAuth credentials<br>
+                        3. Download credentials.json<br>
+                        4. Place it in the dashboard-app folder<br>
+                        5. Click Setup below
+                    </div>
+                </div>
+                <button onclick="window.open('/setup-calendar', '_blank')">Setup Calendar</button>
+            </div>
+
+            <!-- Home Assistant -->
+            <div class="panel">
+                <div class="panel-title">🏠 Home Assistant</div>
+                <div class="form-group">
+                    <label>Home Assistant URL</label>
+                    <input type="text" id="ha-url" placeholder="http://homeassistant.local:8123">
+                </div>
+                <div class="form-group">
+                    <label>Long-Lived Access Token</label>
+                    <input type="password" id="ha-token" placeholder="Your Home Assistant token">
+                    <div class="small-text">Create in Home Assistant → Profile → Long-Lived Access Tokens</div>
+                </div>
+                <button onclick="saveConfig()">Save Settings</button>
+                <div id="ha-status" class="status-message"></div>
+            </div>
+
+            <!-- Photo URLs -->
+            <div class="panel">
+                <div class="panel-title">🖼️ Photo URLs</div>
+                <div class="form-group">
+                    <label>Add Photo URL</label>
+                    <input type="text" id="photo-url" placeholder="https://example.com/photo.jpg">
+                    <div class="small-text">Direct link to image file (JPG, PNG, etc.)</div>
+                </div>
+                <button onclick="addPhoto()">Add Photo</button>
+                <div id="photo-list" style="margin-top: 16px;"></div>
+                <div id="photo-status" class="status-message"></div>
+            </div>
+
+            <!-- Refresh Intervals -->
+            <div class="panel">
+                <div class="panel-title">⏱️ Refresh Intervals</div>
+                <div class="small-text" style="margin-bottom: 16px;">How often each section refreshes its data (in seconds)</div>
+                <div class="interval-row">
+                    <span class="interval-label">🌤️ Weather</span>
+                    <div><input type="number" class="interval-input" id="ri-weather" min="30" step="30" onchange="updateInterval('weather', this.value)"><span class="interval-unit">sec</span></div>
+                </div>
+                <div class="interval-row">
+                    <span class="interval-label">📊 Stocks</span>
+                    <div><input type="number" class="interval-input" id="ri-stocks" min="30" step="10" onchange="updateInterval('stocks', this.value)"><span class="interval-unit">sec</span></div>
+                </div>
+                <div class="interval-row">
+                    <span class="interval-label">📡 News</span>
+                    <div><input type="number" class="interval-input" id="ri-news" min="60" step="30" onchange="updateInterval('news', this.value)"><span class="interval-unit">sec</span></div>
+                </div>
+                <div class="interval-row">
+                    <span class="interval-label">📅 Calendar</span>
+                    <div><input type="number" class="interval-input" id="ri-calendar" min="60" step="60" onchange="updateInterval('calendar', this.value)"><span class="interval-unit">sec</span></div>
+                </div>
+                <div class="interval-row">
+                    <span class="interval-label">🏠 Home Assistant</span>
+                    <div><input type="number" class="interval-input" id="ri-home_assistant" min="30" step="30" onchange="updateInterval('home_assistant', this.value)"><span class="interval-unit">sec</span></div>
+                </div>
+                <div class="interval-row">
+                    <span class="interval-label">🖼️ Photos</span>
+                    <div><input type="number" class="interval-input" id="ri-photos" min="5" step="5" onchange="updateInterval('photos', this.value)"><span class="interval-unit">sec</span></div>
+                </div>
+                <div id="interval-status" class="status-message"></div>
+            </div>
+
+            <!-- Panel Order -->
+            <div class="panel">
+                <div class="panel-title">↕️ Panel Order</div>
+                <div class="small-text" style="margin-bottom: 16px;">Reorder the display panels (left to right)</div>
+                <div id="panel-order-list"></div>
+                <div id="order-status" class="status-message"></div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="panel" style="grid-column: 1 / -1;">
+                <div class="preview-header">
+                    <div class="panel-title" style="margin-bottom: 0;">📺 Live Preview</div>
+                    <button class="refresh-preview-btn" onclick="document.getElementById('preview-frame').src = document.getElementById('preview-frame').src">Refresh Preview</button>
+                </div>
+                <iframe id="preview-frame" src="/" style="width: 100%; height: 250px; border: none; border-radius: 8px;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let config = {};
+
+        const panelLabels = {
+            photos: '🖼️ Photos',
+            calendar: '📅 Calendar',
+            home_assistant: '🏠 Systems'
+        };
+
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                config = await response.json();
+
+                // Populate fields
+                document.getElementById('zip-code').value = config.zip_code || '';
+                document.getElementById('ha-url').value = config.home_assistant_url || '';
+                document.getElementById('ha-token').value = config.home_assistant_token || '';
+
+                renderSectionToggles();
+                renderTickers();
+                renderRssFeeds();
+                renderPhotos();
+                renderRefreshIntervals();
+                renderPanelOrder();
+                renderThemeSwatches();
+            } catch (e) {
+                console.error('Error loading config:', e);
+            }
+        }
+
+        function renderSectionToggles() {
+            if (!config.sections) {
+                config.sections = { photos: true, news: true, stocks: true, calendar: true, home_assistant: true };
+            }
+            for (const [key, val] of Object.entries(config.sections)) {
+                const el = document.getElementById('toggle-' + key);
+                if (el) el.checked = val;
+            }
+        }
+
+        function toggleSection(section, enabled) {
+            if (!config.sections) config.sections = {};
+            config.sections[section] = enabled;
+            saveConfig();
+            showStatus('sections-status', 'Section updated!', 'success');
+        }
+
+        function renderRefreshIntervals() {
+            const ri = config.refresh_intervals || {
+                weather: 900, stocks: 60, news: 300,
+                calendar: 600, home_assistant: 120, photos: 30
+            };
+            for (const [key, val] of Object.entries(ri)) {
+                const el = document.getElementById('ri-' + key);
+                if (el) el.value = val;
+            }
+        }
+
+        function updateInterval(key, value) {
+            if (!config.refresh_intervals) {
+                config.refresh_intervals = { weather: 900, stocks: 60, news: 300, calendar: 600, home_assistant: 120, photos: 30 };
+            }
+            config.refresh_intervals[key] = parseInt(value) || 60;
+            saveConfig();
+            showStatus('interval-status', 'Interval updated!', 'success');
+        }
+
+        function renderPanelOrder() {
+            if (!config.panel_order) {
+                config.panel_order = ['photos', 'calendar', 'home_assistant'];
+            }
+            const list = document.getElementById('panel-order-list');
+            list.innerHTML = config.panel_order.map((key, i) => `
+                <div class="order-item">
+                    <span>${panelLabels[key] || key}</span>
+                    <div class="order-arrows">
+                        <button class="order-btn" onclick="movePanel(${i}, -1)" ${i === 0 ? 'disabled style="opacity:0.3"' : ''}>▲</button>
+                        <button class="order-btn" onclick="movePanel(${i}, 1)" ${i === config.panel_order.length - 1 ? 'disabled style="opacity:0.3"' : ''}>▼</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function movePanel(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= config.panel_order.length) return;
+            const order = [...config.panel_order];
+            [order[index], order[newIndex]] = [order[newIndex], order[index]];
+            config.panel_order = order;
+            renderPanelOrder();
+            saveConfig();
+            showStatus('order-status', 'Panel order updated!', 'success');
+        }
+
+        function renderThemeSwatches() {
+            const current = config.theme || 'indigo';
+            document.querySelectorAll('.theme-swatch').forEach(el => {
+                if (el.dataset.theme === current) {
+                    el.classList.add('active');
+                    el.textContent = '✓';
+                } else {
+                    el.classList.remove('active');
+                    el.textContent = '';
+                }
+            });
+        }
+
+        function selectTheme(name) {
+            config.theme = name;
+            renderThemeSwatches();
+            saveConfig();
+            showStatus('theme-status', 'Theme updated!', 'success');
+        }
+
+        async function saveConfig() {
+            config.zip_code = document.getElementById('zip-code').value;
+            config.home_assistant_url = document.getElementById('ha-url').value;
+            config.home_assistant_token = document.getElementById('ha-token').value;
+
+            try {
+                await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+
+                showStatus('weather-status', 'Settings saved!', 'success');
+            } catch (e) {
+                showStatus('weather-status', 'Error saving settings', 'error');
+            }
+        }
+
+        function addTicker() {
+            const ticker = document.getElementById('stock-ticker').value.toUpperCase().trim();
+            if (!ticker) {
+                showStatus('stock-status', 'Please enter a ticker', 'error');
+                return;
+            }
+
+            if (!config.stock_tickers) config.stock_tickers = [];
+
+            if (config.stock_tickers.includes(ticker)) {
+                showStatus('stock-status', 'Ticker already added', 'error');
+                return;
+            }
+
+            config.stock_tickers.push(ticker);
+            document.getElementById('stock-ticker').value = '';
+            renderTickers();
+            saveConfig();
+            showStatus('stock-status', 'Ticker added!', 'success');
+        }
+
+        function removeTicker(ticker) {
+            config.stock_tickers = config.stock_tickers.filter(t => t !== ticker);
+            renderTickers();
+            saveConfig();
+        }
+
+        function renderTickers() {
+            const list = document.getElementById('ticker-list');
+            if (!config.stock_tickers || config.stock_tickers.length === 0) {
+                list.innerHTML = '<div style="opacity: 0.5; font-size: 12px;">No tickers added</div>';
+                return;
+            }
+
+            list.innerHTML = config.stock_tickers.map(ticker => `
+                <div class="list-item">
+                    <span>${ticker}</span>
+                    <button class="remove-btn" onclick="removeTicker('${ticker}')">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function addRssFeed() {
+            const url = document.getElementById('rss-url').value.trim();
+            if (!url) {
+                showStatus('rss-status', 'Please enter a URL', 'error');
+                return;
+            }
+
+            if (!config.rss_feeds) config.rss_feeds = [];
+
+            if (config.rss_feeds.includes(url)) {
+                showStatus('rss-status', 'Feed already added', 'error');
+                return;
+            }
+
+            config.rss_feeds.push(url);
+            document.getElementById('rss-url').value = '';
+            renderRssFeeds();
+            saveConfig();
+            showStatus('rss-status', 'Feed added!', 'success');
+        }
+
+        function removeRssFeed(url) {
+            config.rss_feeds = config.rss_feeds.filter(f => f !== url);
+            renderRssFeeds();
+            saveConfig();
+        }
+
+        function renderRssFeeds() {
+            const list = document.getElementById('rss-list');
+            if (!config.rss_feeds || config.rss_feeds.length === 0) {
+                list.innerHTML = '<div style="opacity: 0.5; font-size: 12px;">Using default feeds</div>';
+                return;
+            }
+
+            list.innerHTML = config.rss_feeds.map(url => `
+                <div class="list-item">
+                    <span style="font-size: 11px; word-break: break-all;">${url}</span>
+                    <button class="remove-btn" onclick="removeRssFeed('${url}')">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function addPhoto() {
+            const url = document.getElementById('photo-url').value.trim();
+            if (!url) {
+                showStatus('photo-status', 'Please enter a URL', 'error');
+                return;
+            }
+
+            if (!config.photo_urls) config.photo_urls = [];
+
+            config.photo_urls.push(url);
+            document.getElementById('photo-url').value = '';
+            renderPhotos();
+            saveConfig();
+            showStatus('photo-status', 'Photo added!', 'success');
+        }
+
+        function removePhoto(index) {
+            config.photo_urls.splice(index, 1);
+            renderPhotos();
+            saveConfig();
+        }
+
+        function renderPhotos() {
+            const list = document.getElementById('photo-list');
+            if (!config.photo_urls || config.photo_urls.length === 0) {
+                list.innerHTML = '<div style="opacity: 0.5; font-size: 12px;">No photos added</div>';
+                return;
+            }
+
+            list.innerHTML = config.photo_urls.map((url, i) => `
+                <div class="list-item">
+                    <span style="font-size: 11px; word-break: break-all;">Photo ${i + 1}</span>
+                    <button class="remove-btn" onclick="removePhoto(${i})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        function showStatus(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.textContent = message;
+            el.className = 'status-message status-' + type;
+            el.style.display = 'block';
+            setTimeout(() => {
+                el.style.display = 'none';
+            }, 3000);
+        }
+
+        // Initialize
+        loadConfig();
+    </script>
+</body>
+</html>
